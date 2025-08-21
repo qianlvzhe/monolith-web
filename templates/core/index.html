@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monolith 网页翻译器</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/assets/icon/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="/assets/icon/favicon.ico">
+
+    <!-- 新的CSS文件结构 -->
+    <link rel="stylesheet" href="/assets/css/themes.css">
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+    <link rel="stylesheet" href="/assets/css/nav-toggle.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+
+    <!-- 内联样式确保预览区域全覆盖 -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* 屏幕阅读器专用文本 */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 60px; /* 固定导航栏高度 */
+            background: var(--navbar-bg, #fff);
+            border-bottom: 1px solid var(--border-color, #e0e0e0);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+            transition: transform 0.3s ease;
+            transform: translateY(-100%); /* 默认隐藏 */
+        }
+
+        .navbar.hidden {
+            transform: translateY(-100%);
+        }
+
+        .navbar.show {
+            transform: translateY(0); /* 显示状态 */
+        }
+
+        .main-content {
+            position: fixed;
+            top: 0; /* 默认占据全屏，因为导航栏默认隐藏 */
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            transition: top 0.3s ease;
+        }
+
+        .main-content.nav-visible {
+            top: 60px; /* 导航栏显示时的位置 */
+        }
+
+        .content-viewer {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #fff;
+            display: none;
+        }
+
+        .content-frame.active {
+            display: block;
+        }
+
+        .bilingual-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .bilingual-container.active {
+            display: flex;
+        }
+
+        .bilingual-labels {
+            display: flex;
+            height: 40px;
+            background: var(--bg-secondary, #f5f5f5);
+            border-bottom: 1px solid var(--border-color, #e0e0e0);
+        }
+
+        .bilingual-label {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            color: var(--text-secondary, #666);
+            border-right: 1px solid var(--border-color, #e0e0e0);
+        }
+
+        .bilingual-label:last-child {
+            border-right: none;
+        }
+
+        .bilingual-pane {
+            flex: 1;
+            border: none;
+            background: #fff;
+        }
+
+        .bilingual-pane:first-of-type {
+            border-right: 1px solid var(--border-color, #e0e0e0);
+        }
+
+        /* 同步指示器和动画样式已移至 components.css，避免样式冲突 */
+
+        .empty-state, .loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary, #fff);
+            color: var(--text-primary, #333);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-state.hidden, .loading.hidden {
+            display: none;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 24px;
+            color: var(--text-secondary, #666);
+        }
+
+        .empty-state h2 {
+            margin-bottom: 12px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            color: var(--text-secondary, #666);
+            max-width: 400px;
+        }
+
+        .loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color, #e0e0e0);
+            border-top: 4px solid var(--primary-color, #2196f3);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-toast, .success-toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            max-width: 400px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1001;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .error-toast {
+            background: var(--error-color, #f44336);
+        }
+
+        .success-toast {
+            background: var(--success-color, #4caf50);
+        }
+
+        .error-toast.show, .success-toast.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="theme-light">
+    <!-- 置顶导航栏（重构版 - 增强无障碍访问） -->
+    <nav 
+        class="navbar" 
+        id="navbar"
+        role="navigation"
+        aria-label="主导航"
+        aria-hidden="true"
+    >
+        <!-- 隐藏/显示导航栏按钮 -->
+        <button class="toggle-nav-btn" id="toggle-nav-btn" title="隐藏导航栏">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/>
+            </svg>
+        </button>
+
+        <!-- URL 输入框 -->
+        <input type="url" class="url-input" id="url-input" placeholder="输入要翻译的网页URL...">
+
+        <!-- 翻译按钮 -->
+        <button class="translate-btn" id="translate-btn">翻译</button>
+
+        <!-- 模式切换按钮组 -->
+        <div class="mode-toggle">
+            <button class="mode-btn active" data-mode="translated">译文</button>
+            <button class="mode-btn" data-mode="original">原文</button>
+            <button class="mode-btn" data-mode="bilingual">双语对照</button>
+        </div>
+
+        <!-- 导航按钮组 -->
+        <div class="nav-actions">
+            <a href="/library" class="nav-btn library-btn" title="翻译库">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+            </a>
+        </div>
+
+        <!-- 主题选择器 -->
+        <div class="theme-selector">
+            <select id="theme-select" class="theme-select" title="切换主题">
+                <option value="light">明亮</option>
+                <option value="dark">暗色</option>
+                <option value="blue">海洋蓝</option>
+                <option value="green">自然绿</option>
+            </select>
+        </div>
+
+        <!-- 书签脚本链接 -->
+        <a href="/bookmarklet" class="bookmarklet-link" title="拖动到书签栏">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+            </svg>
+        </a>
+    </nav>
+
+    <!-- 悬浮显示按钮（重构版 - 增强无障碍访问） -->
+    <button 
+        class="floating-toggle" 
+        id="floating-toggle" 
+        type="button"
+        role="button"
+        aria-label="显示导航栏"
+        aria-expanded="false"
+        aria-controls="navbar"
+        title="显示导航栏 (Ctrl+H)"
+        tabindex="0"
+    >
+        <svg 
+            class="icon" 
+            viewBox="0 0 24 24" 
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+        >
+            <path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/>
+        </svg>
+        <span class="sr-only">显示导航栏</span>
+    </button>
+
+    <!-- 主内容区域 -->
+    <main class="main-content" id="main-content">
+        <!-- 内容预览区域 -->
+        <div class="content-viewer">
+            <!-- 译文模式 -->
+            <iframe class="content-frame active" id="translated-frame"></iframe>
+
+            <!-- 原文模式 -->
+            <iframe class="content-frame" id="original-frame"></iframe>
+
+            <!-- 双语对照模式 -->
+            <div class="bilingual-container" id="bilingual-container">
+                <!-- 双语模式标签 -->
+                <div class="bilingual-labels">
+                    <div class="bilingual-label">译文</div>
+                    <div class="bilingual-label">原文</div>
+                </div>
+
+                <!-- 双语对照iframe -->
+                <div style="display: flex; flex: 1;">
+                    <iframe class="bilingual-pane" id="bilingual-translated"></iframe>
+                    <iframe class="bilingual-pane" id="bilingual-original"></iframe>
+                </div>
+
+                <!-- 同步状态指示器 -->
+                <div class="sync-indicator" id="sync-indicator">
+                    <div class="sync-dot"></div>
+                    <span id="sync-status">同步滚动</span>
+                </div>
+            </div>
+
+            <!-- 空状态 -->
+            <div class="empty-state" id="empty-state">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                <h2>欢迎使用 Monolith 网页翻译器</h2>
+                <p>在上方输入框中输入网页URL，点击翻译按钮开始使用</p>
+            </div>
+
+            <!-- 加载状态 -->
+            <div class="loading hidden" id="loading">
+                <div class="spinner"></div>
+                <p>正在翻译网页，请稍候...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- 错误提示 -->
+    <div class="error-toast" id="error-toast"></div>
+
+    <!-- 成功提示 -->
+    <div class="success-toast" id="success-toast"></div>
+
+    <!-- JavaScript文件 - 新的模块化结构 -->
+    <!-- 核心模块 -->
+    <script src="/assets/js/core/api.js"></script>
+    <script src="/assets/js/core/app.js"></script>
+
+    <!-- 组件模块 -->  
+    <script src="/assets/js/components/theme.js"></script>
+    <script src="/assets/js/components/translator.js"></script>
+    <script src="/assets/js/components/ui.js"></script>
+    <script src="/assets/js/components/nav-toggle.js"></script>
+
+    <!-- 初始化脚本 -->
+    <script>
+        // 确保DOM加载完成后初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Monolith 网页翻译器启动');
+
+            // 注意：导航栏切换功能现在由独立的 NavToggleComponent 处理
+            // 组件已在 nav-toggle.js 中自动初始化
+            
+            // 应用管理器已在 core/app.js 中自动初始化
+            // 其他组件将由应用管理器统一管理
+        });
+    </script>
+</body>
+</html>

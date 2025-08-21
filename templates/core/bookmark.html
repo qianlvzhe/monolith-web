@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monolith 网页处理工具</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/assets/icon/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="/assets/icon/favicon.ico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero {
+            text-align: center;
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .bookmarklet-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .bookmarklet-section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bookmarklet-container {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            border-radius: 8px;
+            border: 2px dashed #667eea;
+        }
+
+        .bookmarklet-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .bookmarklet-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .instructions {
+            margin-top: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .instructions ol {
+            padding-left: 2rem;
+        }
+
+        .instructions li {
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .feature-card .icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .drag-hint {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        kbd {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 3px;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.2), inset 0 0 0 2px #fff;
+            color: #333;
+            display: inline-block;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8em;
+            font-weight: bold;
+            line-height: 1;
+            padding: 2px 4px;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .hero {
+                padding: 2rem 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .bookmarklet-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="hero">
+            <h1>🚀 Monolith</h1>
+            <p>轻量、快速的网页处理工具</p>
+            <p>一键保存网页为单文件，支持翻译和资源内嵌</p>
+        </header>
+        
+        <main class="bookmarklet-section">
+            <h2>📖 书签脚本</h2>
+            <p>将下面的书签脚本拖拽到书签栏，即可在任意网页上一键处理：</p>
+            
+            <div class="drag-hint">
+                💡 <strong>拖拽提示：</strong> 将按钮拖拽到浏览器书签栏，参考kagi设计理念 - 简洁、快速、高效
+            </div>
+            
+            <div class="bookmarklet-container">
+                <a href="javascript:(function(){alert('书签脚本将由JavaScript动态生成');})();" 
+                   class="bookmarklet-btn" 
+                   id="bookmarklet-link">
+                    📑 Monolith 处理器
+                </a>
+            </div>
+            
+            <div class="instructions">
+                <h3>🔧 使用方法：</h3>
+                <ol>
+                    <li><strong>安装书签：</strong>将上方按钮拖拽到浏览器书签栏</li>
+                    <li><strong>访问网页：</strong>打开任意想要处理的网页</li>
+                    <li><strong>一键处理：</strong>点击书签栏中的"Monolith 处理器"</li>
+                    <li><strong>自动跳转：</strong>系统将处理网页并自动显示结果</li>
+                </ol>
+                
+                <h3>✨ 高级功能：</h3>
+                <ul style="padding-left: 2rem; margin-top: 1rem;">
+                    <li><strong>翻译模式：</strong>按住 <kbd>Shift</kbd> 键点击书签启用翻译</li>
+                    <li><strong>专用翻译器：</strong>使用下方绿色的翻译专用书签</li>
+                    <li><strong>简洁设计：</strong>参考kagi设计理念，极简高效</li>
+                    <li><strong>智能重定向：</strong>直接跳转，无需等待复杂加载</li>
+                </ul>
+            </div>
+        </main>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="icon">⚡</div>
+                <h3>高速处理</h3>
+                <p>优化的处理引擎，快速生成单文件网页</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🎯</div>
+                <h3>资源内嵌</h3>
+                <p>自动内嵌CSS、JS、图片等所有资源</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🌍</div>
+                <h3>智能翻译</h3>
+                <p>可选的翻译功能，支持多种语言</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📱</div>
+                <h3>跨平台</h3>
+                <p>支持所有主流浏览器和操作系统</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 动态生成书签脚本（参考kagi的简洁设计）
+        function generateBookmarklet() {
+            // 智能获取服务器URL，优先使用HTTPS
+            const currentUrl = window.location;
+            let serverUrl = currentUrl.origin;
+            
+            // 在生产环境中强制使用HTTPS（除非明确是localhost开发环境）
+            if (currentUrl.protocol === 'http:' && !currentUrl.hostname.includes('localhost') && !currentUrl.hostname.includes('127.0.0.1')) {
+                serverUrl = serverUrl.replace('http:', 'https:');
+            }
+            
+            // 简洁版书签脚本 - 参考kagi设计理念
+            const bookmarkletCode = `javascript:(function(){
+                var url = window.location.href;
+                
+                // 简单的URL验证
+                if (!url || url.startsWith('chrome://') || url.startsWith('about:') || url.startsWith('file://')) {
+                    alert('❌ 无法处理此类型的页面\\n不支持浏览器内置页面、本地文件或特殊协议页面');
+                    return;
+                }
+                
+                // 编码URL并重定向到处理页面
+                var encodedUrl = encodeURIComponent(url);
+                var targetUrl = '${serverUrl}/process?url=' + encodedUrl;
+                
+                // 检测是否按住Shift键来启用翻译
+                var translate = false;
+                try {
+                    translate = event && event.shiftKey;
+                } catch(e) {}
+                
+                if (translate) {
+                    targetUrl += '&translate=true';
+                }
+                
+                // 直接重定向到处理页面
+                window.location.href = targetUrl;
+            })();`;
+            
+            const link = document.getElementById('bookmarklet-link');
+            link.href = bookmarkletCode;
+            
+            // 同时生成翻译版本的书签脚本
+            const translateBookmarkletCode = `javascript:(function(){
+                var url = window.location.href;
+                if (!url || url.startsWith('chrome://') || url.startsWith('about:') || url.startsWith('file://')) {
+                    alert('❌ 无法处理此类型的页面');
+                    return;
+                }
+                var encodedUrl = encodeURIComponent(url);
+                window.location.href = '${serverUrl}/process?url=' + encodedUrl + '&translate=true';
+            })();`;
+            
+            // 添加翻译版本的链接
+            createTranslateBookmarklet(translateBookmarkletCode);
+        }
+
+        // 创建翻译版本的书签脚本
+        function createTranslateBookmarklet(code) {
+            const container = document.querySelector('.bookmarklet-container');
+            
+            // 添加翻译版本
+            const translateContainer = document.createElement('div');
+            translateContainer.style.cssText = 'margin-top: 1rem; padding: 1rem; background: linear-gradient(45deg, #e8f5e8, #d4edda); border-radius: 8px; border: 2px dashed #28a745;';
+            
+            const translateLink = document.createElement('a');
+            translateLink.href = code;
+            translateLink.className = 'bookmarklet-btn';
+            translateLink.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+            translateLink.textContent = '🌍 Monolith 翻译器';
+            
+            const translateHint = document.createElement('p');
+            translateHint.style.cssText = 'margin: 0.5rem 0 0 0; font-size: 0.9rem; color: #155724;';
+            translateHint.textContent = '自动翻译版本 - 直接处理并翻译网页';
+            
+            translateContainer.appendChild(translateLink);
+            translateContainer.appendChild(translateHint);
+            
+            container.appendChild(translateContainer);
+        }
+
+        // 页面加载时生成书签脚本
+        document.addEventListener('DOMContentLoaded', function() {
+            generateBookmarklet();
+            
+            // 显示当前服务器信息
+            const serverInfo = document.createElement('div');
+            serverInfo.style.cssText = 'margin-top: 1rem; padding: 1rem; background: #e8f4fd; border-radius: 6px; border-left: 4px solid #667eea; font-size: 0.9rem;';
+            serverInfo.innerHTML = '<strong>🌐 当前服务器:</strong> ' + window.location.origin + 
+                                 '<br><strong>📡 协议:</strong> ' + (window.location.protocol === 'https:' ? 'HTTPS (安全)' : 'HTTP') +
+                                 '<br><strong>💡 使用提示:</strong> 按住Shift键点击书签可启用翻译功能';
+            
+            const instructionsDiv = document.querySelector('.instructions');
+            instructionsDiv.appendChild(serverInfo);
+        });
+
+        // 复制功能提示
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.classList.contains('bookmarklet-btn')) {
+                setTimeout(function() {
+                    alert('💡 使用提示:\\n\\n📌 拖拽到书签栏 - 最简单的安装方式\\n📋 右键复制链接 - 手动添加书签\\n⌨️ 按住Shift键点击 - 启用翻译功能\\n\\n参考kagi设计，简洁高效！');
+                }, 100);
+            }
+        });
+
+        // 测试服务器连接（简化版）
+        function testServerConnection() {
+            const testBtn = document.createElement('button');
+            testBtn.textContent = '🔍 测试连接';
+            testBtn.style.cssText = 'margin-left: 1rem; padding: 0.5rem 1rem; background: #17a2b8; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem;';
+            
+            testBtn.addEventListener('click', function() {
+                testBtn.disabled = true;
+                testBtn.textContent = '⏳ 测试中...';
+                
+                // 测试处理端点而不是状态端点
+                fetch('/process?url=' + encodeURIComponent('https://example.com') + '&test=true')
+                    .then(function(response) {
+                        if (response.ok || response.status === 400) { // 400也算正常，说明端点存在
+                            testBtn.textContent = '✅ 服务正常';
+                            testBtn.style.background = '#28a745';
+                        } else {
+                            throw new Error('HTTP ' + response.status);
+                        }
+                    })
+                    .catch(function(error) {
+                        testBtn.textContent = '❌ 连接失败';
+                        testBtn.style.background = '#dc3545';
+                        console.error('Server test failed:', error);
+                    })
+                    .finally(function() {
+                        setTimeout(function() {
+                            testBtn.disabled = false;
+                            testBtn.textContent = '🔍 测试连接';
+                            testBtn.style.background = '#17a2b8';
+                        }, 3000);
+                    });
+            });
+            
+            const firstContainer = document.querySelector('.bookmarklet-container');
+            firstContainer.appendChild(testBtn);
+        }
+
+        // 添加交互效果
+        document.querySelectorAll('.feature-card').forEach(function(card) {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+                this.style.transition = 'transform 0.3s ease';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // 延迟加载测试按钮
+        setTimeout(testServerConnection, 1000);
+    </script>
+</body>
+</html>

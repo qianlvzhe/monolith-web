@@ -1,0 +1,474 @@
+/**
+ * 导航栏切换组件样式
+ * nav-toggle.css
+ * 
+ * 提供导航栏隐藏/显示功能的专用样式
+ * 包含：按钮样式、动画效果、响应式适配
+ */
+
+/* ==========================================================================
+   导航栏隐藏/显示核心样式
+   ========================================================================== */
+
+/* 导航栏基础样式 */
+.navbar {
+    transition: transform var(--nav-toggle-duration, 0.3s) var(--nav-toggle-easing, ease);
+}
+
+/* 导航栏隐藏状态 */
+.navbar.hidden {
+    transform: translateY(-100%);
+}
+
+/* 主内容区域在导航栏隐藏时的调整 */
+.main-content.nav-hidden {
+    top: 0 !important;
+}
+
+/* ==========================================================================
+   切换按钮样式
+   ========================================================================== */
+
+/* 主切换按钮 - 增强版本，避免与base.css冲突 */
+.nav-toggle-btn,
+.toggle-nav-btn {
+    /* 基础样式 */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--nav-toggle-btn-size, 40px);
+    height: var(--nav-toggle-btn-size, 40px);
+    
+    /* 外观样式 */
+    background: var(--nav-toggle-btn-bg, #667eea);
+    color: var(--nav-toggle-btn-color, white);
+    border: none;
+    border-radius: var(--nav-toggle-btn-radius, 8px);
+    
+    /* 交互样式 */
+    cursor: pointer;
+    transition: all var(--nav-toggle-duration, 0.3s) ease;
+    
+    /* 布局样式 */
+    flex-shrink: 0;
+    position: relative;
+    
+    /* 无障碍访问 */
+    outline: none;
+    user-select: none;
+}
+
+/* 悬停状态 */
+.nav-toggle-btn:hover,
+.toggle-nav-btn:hover {
+    background: var(--nav-toggle-btn-bg-hover, #5a6fd8);
+    transform: translateY(-1px);
+    box-shadow: var(--nav-toggle-btn-shadow-hover, 0 4px 12px rgba(102, 126, 234, 0.3));
+}
+
+/* 激活状态 */
+.nav-toggle-btn:active,
+.toggle-nav-btn:active {
+    transform: translateY(0);
+}
+
+/* 焦点状态（键盘导航） */
+.nav-toggle-btn:focus,
+.toggle-nav-btn:focus {
+    outline: 2px solid var(--nav-toggle-btn-focus-color, #667eea);
+    outline-offset: 2px;
+}
+
+/* 按钮图标 */
+.nav-toggle-btn svg,
+.toggle-nav-btn svg {
+    width: var(--nav-toggle-btn-icon-size, 20px);
+    height: var(--nav-toggle-btn-icon-size, 20px);
+    transition: transform var(--nav-toggle-duration, 0.3s) ease;
+}
+
+/* 按钮悬停时图标效果 */
+.nav-toggle-btn:hover svg,
+.toggle-nav-btn:hover svg {
+    transform: scale(1.1);
+}
+
+/* ==========================================================================
+   浮动切换按钮样式（重构版）
+   ========================================================================== */
+
+/* 浮动按钮基础样式 */
+.floating-toggle {
+    /* 定位和层级 */
+    position: fixed;
+    top: var(--floating-btn-top, 20px);
+    left: var(--floating-btn-left, 20px); /* 修改为左上角 */
+    z-index: var(--floating-btn-z-index, 1000);
+    
+    /* 尺寸和形状 */
+    width: var(--floating-btn-size, 48px);
+    height: var(--floating-btn-size, 48px);
+    border-radius: 50%;
+    
+    /* 外观样式 */
+    background: var(--floating-btn-bg, var(--theme-accent, #667eea));
+    color: var(--floating-btn-color, #ffffff);
+    border: none;
+    box-shadow: var(--floating-btn-shadow, 0 4px 12px rgba(0, 0, 0, 0.15));
+    
+    /* 布局和对齐 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    /* 交互样式 */
+    cursor: pointer;
+    user-select: none;
+    
+    /* 动画和过渡 */
+    transition: var(--floating-btn-transition, all 0.3s cubic-bezier(0.4, 0, 0.2, 1));
+    transform: var(--floating-btn-transform, translateX(0));
+    opacity: var(--floating-btn-opacity, 1);
+    
+    /* 无障碍访问 */
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 浮动按钮图标 */
+.floating-toggle .icon,
+.floating-toggle svg {
+    width: var(--floating-btn-icon-size, 24px);
+    height: var(--floating-btn-icon-size, 24px);
+    flex-shrink: 0;
+    transition: transform var(--floating-btn-transition, 0.3s cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* ==========================================================================
+   浮动按钮状态样式
+   ========================================================================== */
+
+/* 悬停状态 */
+.floating-toggle:hover {
+    background: var(--floating-btn-bg-hover, var(--theme-accent-hover, #5a6fd8));
+    box-shadow: var(--floating-btn-shadow-hover, 0 6px 16px rgba(0, 0, 0, 0.2));
+    transform: var(--floating-btn-transform-hover, translateX(0) scale(1.05));
+}
+
+.floating-toggle:hover .icon,
+.floating-toggle:hover svg {
+    transform: var(--floating-btn-icon-transform-hover, rotate(90deg));
+}
+
+/* 激活状态 */
+.floating-toggle:active {
+    transform: var(--floating-btn-transform-active, translateX(0) scale(0.95));
+    transition-duration: 0.15s;
+}
+
+/* 焦点状态（键盘导航） */
+.floating-toggle:focus {
+    outline: 2px solid var(--floating-btn-focus-color, var(--theme-accent, #667eea));
+    outline-offset: 2px;
+}
+
+/* 隐藏状态 */
+.floating-toggle.hidden {
+    transform: var(--floating-btn-transform-hidden, translateX(-100px)); /* 修改为向左隐藏 */
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 显示状态（明确定义，便于动画） */
+.floating-toggle.visible {
+    transform: var(--floating-btn-transform-visible, translateX(0));
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 加载状态 */
+.floating-toggle.loading {
+    pointer-events: none;
+}
+
+.floating-toggle.loading .icon,
+.floating-toggle.loading svg {
+    animation: spin 1s linear infinite;
+}
+
+/* ==========================================================================
+   主题适配样式（重构版）
+   ========================================================================== */
+
+/* 浮动按钮主题变量适配 */
+.theme-dark {
+    --floating-btn-bg: #4a5568;
+    --floating-btn-bg-hover: #2d3748;
+    --floating-btn-color: #e2e8f0;
+    --floating-btn-focus-color: #63b3ed;
+}
+
+.theme-blue {
+    --floating-btn-bg: #3182ce;
+    --floating-btn-bg-hover: #2c5282;
+    --floating-btn-focus-color: #63b3ed;
+}
+
+.theme-green {
+    --floating-btn-bg: #38a169;
+    --floating-btn-bg-hover: #2f855a;
+    --floating-btn-focus-color: #68d391;
+}
+
+/* 导航切换按钮主题适配 */
+.theme-dark .nav-toggle-btn,
+.theme-dark .toggle-nav-btn {
+    --nav-toggle-btn-bg: #4a5568;
+    --nav-toggle-btn-bg-hover: #2d3748;
+    --nav-toggle-btn-color: #e2e8f0;
+}
+
+.theme-blue .nav-toggle-btn,
+.theme-blue .toggle-nav-btn {
+    --nav-toggle-btn-bg: #3182ce;
+    --nav-toggle-btn-bg-hover: #2c5282;
+}
+
+.theme-green .nav-toggle-btn,
+.theme-green .toggle-nav-btn {
+    --nav-toggle-btn-bg: #38a169;
+    --nav-toggle-btn-bg-hover: #2f855a;
+}
+
+/* ==========================================================================
+   响应式适配（重构版）- 增强触摸设备支持
+   ========================================================================== */
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+    .floating-toggle {
+        /* 触摸设备最小点击区域44px */
+        --floating-btn-size: 44px;
+        --floating-btn-icon-size: 20px;
+        /* 增加触摸区域 */
+        padding: 4px;
+        /* 优化触摸反馈 */
+        -webkit-tap-highlight-color: rgba(102, 126, 234, 0.3);
+    }
+    
+    .floating-toggle:active {
+        background: var(--floating-btn-bg-hover, var(--theme-accent-hover, #5a6fd8));
+        transform: var(--floating-btn-transform-active, translateX(0) scale(0.98));
+    }
+}
+
+/* 平板设备适配 */
+@media (max-width: 1024px) {
+    .nav-toggle-btn,
+    .toggle-nav-btn {
+        --nav-toggle-btn-size: 38px;
+        --nav-toggle-btn-icon-size: 18px;
+    }
+    
+    .floating-toggle {
+        --floating-btn-size: 46px;
+        --floating-btn-icon-size: 22px;
+    }
+}
+
+/* 移动设备适配 */
+@media (max-width: 768px) {
+    .nav-toggle-btn,
+    .toggle-nav-btn {
+        --nav-toggle-btn-size: 36px;
+        --nav-toggle-btn-icon-size: 16px;
+        --nav-toggle-btn-radius: 6px;
+    }
+    
+    .floating-toggle {
+        --floating-btn-size: 44px;
+        --floating-btn-icon-size: 20px;
+        --floating-btn-top: 16px;
+        --floating-btn-left: 16px; /* 修改为左侧变量 */
+        /* 移动端触摸优化 */
+        --floating-btn-transform-hover: translateX(0) scale(1.02);
+    }
+}
+
+/* 小屏手机适配 */
+@media (max-width: 480px) {
+    .nav-toggle-btn,
+    .toggle-nav-btn {
+        --nav-toggle-btn-size: 32px;
+        --nav-toggle-btn-icon-size: 14px;
+    }
+    
+    .floating-toggle {
+        --floating-btn-size: 42px;
+        --floating-btn-icon-size: 18px;
+        --floating-btn-top: 12px;
+        --floating-btn-left: 12px; /* 修改为左侧变量 */
+    }
+}
+
+/* 横屏手机适配 */
+@media (max-height: 500px) and (orientation: landscape) {
+    .floating-toggle {
+        --floating-btn-size: 36px;
+        --floating-btn-icon-size: 16px;
+        --floating-btn-top: 8px;
+        --floating-btn-left: 8px; /* 修改为左侧变量 */
+    }
+}
+
+/* ==========================================================================
+   性能优化和无障碍增强
+   ========================================================================== */
+
+/* 硬件加速优化 */
+.floating-toggle {
+    /* 强制GPU加速 */
+    will-change: transform, opacity;
+    /* 创建新的合成层 */
+    transform: translateZ(0);
+    /* 避免重绘 */
+    backface-visibility: hidden;
+    /* WebKit优化 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* 减少动画偏好支持 */
+@media (prefers-reduced-motion: reduce) {
+    .floating-toggle,
+    .floating-toggle *,
+    .navbar {
+        transition: none !important;
+        animation: none !important;
+    }
+    
+    .floating-toggle:hover {
+        transform: translateX(0) !important;
+    }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+    .floating-toggle {
+        border: 2px solid currentColor;
+        box-shadow: none;
+    }
+    
+    .floating-toggle:focus {
+        outline: 3px solid currentColor;
+        outline-offset: 2px;
+    }
+}
+
+/* 暗色模式偏好 */
+@media (prefers-color-scheme: dark) {
+    .floating-toggle {
+        --floating-btn-bg: #4a5568;
+        --floating-btn-bg-hover: #2d3748;
+        --floating-btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* 打印样式优化 */
+@media print {
+    .floating-toggle {
+        display: none !important;
+    }
+}
+
+/* 按钮点击涟漪效果 */
+.nav-toggle-btn::after,
+.toggle-nav-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.nav-toggle-btn:active::after,
+.toggle-nav-btn:active::after {
+    width: 200%;
+    height: 200%;
+}
+
+/* 浮动按钮脉冲动画（吸引用户注意） */
+@keyframes floating-pulse {
+    0%, 100% {
+        transform: translateX(0) scale(1);
+    }
+    50% {
+        transform: translateX(0) scale(1.05);
+    }
+}
+
+.floating-toggle.show.pulse {
+    animation: floating-pulse 2s infinite;
+}
+
+/* 导航栏隐藏时的页面调整动画 */
+.main-content {
+    transition: top var(--nav-toggle-duration, 0.3s) var(--nav-toggle-easing, ease);
+}
+
+/* ==========================================================================
+   无障碍访问增强
+   ========================================================================== */
+
+/* 减少动画（用户偏好） */
+@media (prefers-reduced-motion: reduce) {
+    .navbar,
+    .nav-toggle-btn,
+    .toggle-nav-btn,
+    .floating-toggle,
+    .main-content {
+        transition: none;
+    }
+    
+    .floating-toggle.show.pulse {
+        animation: none;
+    }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+    .nav-toggle-btn,
+    .toggle-nav-btn {
+        border: 2px solid currentColor;
+    }
+    
+    .floating-toggle {
+        border: 2px solid currentColor;
+    }
+}
+
+/* ==========================================================================
+   调试和开发工具
+   ========================================================================== */
+
+/* 开发模式调试样式（通过JS添加.debug类启用） */
+.nav-toggle-component.debug .nav-toggle-btn,
+.nav-toggle-component.debug .toggle-nav-btn {
+    outline: 2px dashed red;
+    outline-offset: 2px;
+}
+
+.nav-toggle-component.debug .floating-toggle {
+    outline: 2px dashed blue;
+    outline-offset: 2px;
+}
+
+.nav-toggle-component.debug .navbar {
+    outline: 2px dashed green;
+    outline-offset: -2px;
+}
